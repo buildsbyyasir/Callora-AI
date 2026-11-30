@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c4b3b">
+  <meta name="description" content="Callora AI chatbot and browser voice assistant with document-grounded answers.">
+  <title>Callora — AI Chatbot & Voice Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">C</span><div><strong>Callora</strong><small>AI KNOWLEDGE & VOICE</small></div></div>
+      <section class="panel">
+        <div class="section-title">KNOWLEDGE BASE <span id="kb-status" class="dot"></span></div>
+        <p>Upload up to 5 text-based PDF or TXT files. Maximum 10 MB per file.</p>
+        <label class="dropzone" for="file-input"><b>＋</b><strong>Choose documents</strong><small>PDF or TXT · 10 MB each</small></label>
+        <input id="file-input" type="file" accept=".pdf,.txt" multiple hidden>
+        <div id="file-list" class="file-list">No documents uploaded yet.</div>
+        <div class="button-row"><button id="upload-button" class="primary" disabled>Upload files</button><button id="clear-button" disabled>Clear</button></div>
+        <div id="upload-status" class="status">Knowledge base not ready.</div>
+      </section>
+      <section class="panel voice-panel">
+        <div class="section-title">VOICE SETTINGS</div>
+        <label class="toggle"><span><b>Spoken responses</b><small>Read answers aloud</small></span><input id="tts-toggle" type="checkbox" checked></label>
+        <button id="stop-button" disabled>Stop speaking</button>
+        <small class="muted">Browser speech input is supported best in current Chrome and Edge.</small>
+      </section>
+      <div class="security-note">● API credentials stay on the server</div>
+    </aside>
+    <main class="main">
+      <header><div><small>CALLORA ASSISTANT</small><h1>Ask your knowledge base</h1></div><span id="api-status" class="api-status">Checking connection…</span></header>
+      <section class="chat">
+        <div id="intro" class="intro"><div class="spark">✦</div><h2>What would you like to know?</h2><p>Upload documents, then ask a question. You can type or use your microphone.</p><div class="suggestions"><button class="suggestion" data-question="Summarize the uploaded documents.">Summarize documents</button><button class="suggestion" data-question="What are the key policies in these documents?">Find key policies</button></div></div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div class="composer-wrap">
+          <div id="listening" class="listening" hidden>Listening… speak your question</div>
+          <form id="chat-form" class="composer">
+            <button id="mic-button" type="button" title="Speak your question" aria-label="Speak your question">🎙</button>
+            <textarea id="message-input" rows="1" maxlength="4000" placeholder="Ask a question about your documents…"></textarea>
+            <button id="send-button" type="submit" aria-label="Send message">↑</button>
+          </form>
+          <div class="composer-help"><span>Answers are grounded in uploaded documents.</span><span>Enter to send · Shift + Enter for a new line</span></div>
+        </div>
+      </section>
+      <footer>Callora browser demo · Session data clears when the server restarts</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
