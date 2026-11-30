@@ -1,0 +1,9 @@
+[project]
+name = "callora"
+version = "1.0.0"
+description = "Browser-based AI knowledge assistant with RAG chat and voice input/output"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
