@@ -1,64 +1,82 @@
-# Callora — AI Knowledge & Voice Assistant
+# Callora — AI Chatbot & Browser Voice Agent
 
-Callora is a browser-based AI assistant that answers questions from uploaded PDF/TXT documents using retrieval-augmented generation (RAG). Users can type questions or speak through their browser microphone, then hear answers read aloud.
+Callora is a lightweight browser-based AI assistant. Upload PDF/TXT documents, ask questions grounded in those documents using retrieval-augmented generation (RAG), and interact using browser speech input and spoken responses.
 
-> **MVP scope:** one simple web page, one in-memory knowledge base, basic RAG chat, and browser microphone/speaker interaction. This is not a production call-centre agent, telephony system, or multi-tenant SaaS product.
+## MVP scope
+
+This repository contains a local evaluation MVP: one web page, one in-memory knowledge base, basic document-grounded chat, and browser microphone/speaker interaction. It is not a production call-centre, telephone agent, multi-tenant SaaS, or WhatsApp integration.
 
 ## Features
 
-- Responsive single-page chat interface.
-- Upload up to five text-based PDF/TXT files, maximum 10 MB per file.
-- Extract document text and split it into chunks (1,000 characters with 150-character overlap).
-- Generate OpenAI embeddings and store vectors in a local FAISS index (with a NumPy fallback).
-- Retrieve the top four relevant chunks for each question.
-- Generate document-grounded answers using the OpenAI API.
-- Show the source filenames used for answers when available.
-- Return a clear fallback when uploaded documents do not contain an answer.
-- Keep conversation history for the current browser session.
-- Browser Speech Recognition (STT), with an editable transcript before sending.
-- Browser SpeechSynthesis (TTS), including spoken-response toggle and stop control.
+- Single-page responsive chat interface.
+- Upload up to 5 text-based PDF/TXT files (maximum 10 MB each).
+- Extract document text and split it into chunks (1,000 characters, 150-character overlap).
+- Generate OpenAI embeddings.
+- Store vectors in a local FAISS index (NumPy cosine-similarity fallback if FAISS is unavailable).
+- Retrieve the top 4 document chunks for each question.
+- Generate answers grounded in retrieved document context.
+- Display source filenames alongside answers.
+- Use a fixed fallback when uploaded documents do not contain an answer.
+- Keep a short conversation history per browser session.
+- Browser Speech Recognition (STT) with editable transcript.
+- Browser SpeechSynthesis (TTS) with spoken-response toggle and stop control.
 - Clear and rebuild the knowledge base.
 
-## Technology stack
+## Technology
 
 | Layer | Technology |
 |---|---|
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Python 3.10+ and FastAPI |
-| LLM | OpenAI API |
-| Embeddings | OpenAI Embeddings API |
-| RAG orchestration | LangChain text splitters |
-| Vector search | FAISS (NumPy fallback) |
-| Speech-to-text | Browser Web Speech API |
-| Text-to-speech | Browser SpeechSynthesis API |
+| Chat and embeddings | OpenAI API |
+| Text splitting | LangChain text splitters |
+| Vector search | FAISS / NumPy fallback |
+| Speech input | Browser Web Speech API |
+| Speech output | Browser SpeechSynthesis API |
 
 ## Requirements
 
-- Python 3.10 or newer (Python 3.11 recommended).
-- An OpenAI API key with access to the configured chat and embedding models.
-- Current Chrome or Edge recommended for browser speech recognition.
+- Python 3.10+ (Python 3.11 recommended).
+- OpenAI API key with access to the configured chat and embedding models.
+- Current Chrome or Edge recommended for microphone speech recognition.
 
-## Quick start — Windows
+## Run locally
 
-1. Download or clone this repository.
-2. Open the project folder.
-3. Run `run_windows.bat`.
-4. Copy your OpenAI key into the generated `.env` file as `OPENAI_API_KEY`.
-5. Restart `run_windows.bat`.
-6. Open <http://127.0.0.1:8000> in Chrome or Edge.
+### Windows
 
-## Quick start — macOS / Linux
+1. Run `run_windows.bat` once. It creates a virtual environment, installs requirements, creates `.env` from `.env.example` if needed, and starts the app.
+2. Stop the server with Ctrl+C.
+3. Add your key to `.env` as `OPENAI_API_KEY=your_real_key`.
+4. Run `run_windows.bat` again.
+5. Open <http://127.0.0.1:8000>.
+
+### macOS / Linux
+
+1. Run `bash run.sh` once.
+2. Stop the server with Ctrl+C.
+3. Add your key to `.env` as `OPENAI_API_KEY=your_real_key`.
+4. Run `bash run.sh` again.
+5. Open <http://127.0.0.1:8000>.
+
+### Manual setup
 
 ```bash
-chmod +x run.sh
-./run.sh
+python -m venv .venv
+# Activate the environment:
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+cp .env.example .env  # Windows PowerShell: Copy-Item .env.example .env
+# Edit .env and set OPENAI_API_KEY
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-The script creates a virtual environment, installs dependencies, copies `.env.example` to `.env` if needed, and starts the server. Add your OpenAI key to `.env`, then restart the script.
+Interactive API documentation is available at <http://127.0.0.1:8000/docs>.
 
-## Configuration
+## Environment configuration
 
-The server reads the following environment variables:
+The server reads the following variables from `.env`:
 
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
@@ -67,48 +85,34 @@ OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 MIN_SIMILARITY=0.22
 ```
 
-The OpenAI key is used only by the backend. Never place a real key in source code, frontend JavaScript, screenshots, documentation, or Git commits. The `.env` file is ignored by Git; only `.env.example` with placeholder values should be committed.
-
-OpenAI API usage charges are separate from hosting or development costs.
-
-## User flow
-
-1. Open the Callora demo page.
-2. Upload up to five PDF/TXT files and wait for **Knowledge base ready**.
-3. Ask a question by typing or pressing the microphone button.
-4. Review/edit the recognized voice transcript, then send it.
-5. Callora retrieves relevant document chunks and generates an answer.
-6. The UI displays source filenames where available.
-7. If spoken responses are enabled, the browser reads the answer aloud.
-8. Use **Stop speaking** to stop playback, or **Clear** to replace the knowledge base.
+**Keep real credentials private.** The API key is read only by the backend. Never put a real key in frontend JavaScript, source files, screenshots, documentation, or Git commits. The `.env` file is ignored by Git; commit only `.env.example` with the placeholder value. OpenAI API usage charges are separate from development/hosting costs.
 
 ## API endpoints
 
-- `GET /api/health` — service and knowledge-base status.
-- `POST /api/upload` — multipart upload; repeat the `files` field for multiple documents.
+- `GET /` — application interface.
+- `GET /api/health` — backend and knowledge-base status.
+- `POST /api/upload` — multipart upload; repeat the `files` field to upload multiple PDF/TXT documents.
 - `POST /api/chat` — JSON body: `{"message":"...","session_id":"..."}`.
-- `DELETE /api/knowledge-base` — clear uploaded files, vector index, and in-memory session history.
-
-Interactive API documentation is available at <http://127.0.0.1:8000/docs> while the server is running.
+- `DELETE /api/knowledge-base` — clear uploaded documents, vector index, and current in-memory chat sessions.
 
 ## QA checklist
 
 | ID | Test | Expected result |
 |---|---|---|
-| QA-01 | Start using README instructions | App starts without undocumented steps |
-| QA-02 | Upload text PDF and TXT | Files accepted; knowledge base ready |
+| QA-01 | Start using README instructions | App starts |
+| QA-02 | Upload a text PDF and TXT file | Files accepted; knowledge base ready |
 | QA-03 | Upload unsupported or over-10-MB file | Clear rejection message |
-| QA-04 | Ask a question answered in a file | Relevant answer and source filename |
-| QA-05 | Ask a question absent from files | Not-found fallback; no invented document answer |
-| QA-06 | Ask related follow-up questions | Current-session context retained |
+| QA-04 | Ask a question answered in an uploaded document | Relevant answer and source filename |
+| QA-05 | Ask a question absent from the documents | Fixed not-found response |
+| QA-06 | Ask related follow-up questions | Session context retained |
 | QA-07 | Allow microphone and speak | Editable transcript appears |
-| QA-08 | Deny microphone / unsupported browser | Helpful error; typed chat remains available |
-| QA-09 | Enable TTS and stop playback | Answer is spoken and stop control works |
-| QA-10 | Inspect frontend/repository for key | No real key in frontend or committed files |
-| QA-11 | Remove/invalid key and retry | Safe, readable configuration/API error |
-| QA-12 | Check desktop and mobile widths | Core controls remain visible and usable |
+| QA-08 | Deny microphone / unsupported browser | Useful error; typed chat still works |
+| QA-09 | Enable spoken response and stop playback | Speech starts and stop control works |
+| QA-10 | Inspect source and repository for API key | No real key is committed or exposed |
+| QA-11 | Remove/invalid key and retry | Clear configuration/API error |
+| QA-12 | Check desktop and mobile widths | Core controls remain usable |
 
-Run the automated helper tests with:
+Run automated helper tests:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -117,29 +121,26 @@ python -m pytest -q
 
 ## Limitations and security notes
 
-- This is a local evaluation MVP. Uploaded documents, vectors, and chat sessions are held in server memory and are cleared when the server restarts.
-- No authentication or authorization is included. Do not expose the app publicly without adding authentication, rate limiting, persistent-storage controls, and deployment hardening.
-- Document excerpts and user questions are sent to the OpenAI API for embeddings and answer generation. Do not upload sensitive documents unless this data flow is approved.
-- Text-based PDFs are supported; scanned/image-only PDFs and OCR are not included.
-- Browser voice input depends on browser support and microphone permission. Chrome/Edge are recommended.
-- **Voice is browser-only.** Phone calls, SIP/PSTN, Twilio, WhatsApp calling, call transfers, real-time streaming voice, and interruption/barge-in are not included.
+- This is a local MVP. Uploaded documents, vectors, and chat sessions are held in server memory and are cleared when the server restarts.
+- Authentication and authorization are not included. Do not expose this app publicly without adding authentication, rate limiting, persistent-storage controls, and deployment hardening.
+- Document excerpts and user questions are sent to the OpenAI API for embeddings and answer generation. Do not upload sensitive documents unless that data flow is approved.
+- Text-based PDFs are supported. Scanned/image-only PDFs, OCR, and spreadsheets are not included.
+- Voice input is browser-based and depends on browser support and microphone permission. Chrome/Edge are recommended.
+- Telephone calls, SIP/PSTN, Twilio, WhatsApp calling, real-time streaming voice, call transfers, and interruption/barge-in are not included.
 - User accounts, multi-tenancy, billing, subscriptions, production deployment, monitoring, and backups are not included.
 
 ## Project structure
 
 ```text
 callora/
-├── .github/
-│   └── workflows/
-│       └── tests.yml
+├── .github/workflows/tests.yml
 ├── app/
 │   ├── main.py
 │   └── static/
 │       ├── app.js
 │       ├── index.html
 │       └── styles.css
-├── tests/
-│   └── test_helpers.py
+├── tests/test_helpers.py
 ├── .env.example
 ├── .gitignore
 ├── pyproject.toml
@@ -149,6 +150,4 @@ callora/
 └── README.md
 ```
 
-## Brand
-
-Product name: **Callora**. Proposed domain: **Callora.ai**. Domain registration and DNS configuration are separate from this source-code repository.
+Product name: **Callora**. Proposed domain: **Callora.ai**. Domain registration and DNS setup are separate from this repository.
